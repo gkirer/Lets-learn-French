@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonjour Quest 🇫🇷 — Learn French</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d0d1a;--surface:#1a1a2e;--surface2:#22223a;
+  --blue:#4f8ef7;--red:#EF4135;--gold:#fbbf24;
+  --green:#4ade80;--purple:#a78bfa;--orange:#fb923c;
+  --text:#e2e8f0;--muted:#64748b;--border:rgba(255,255,255,0.08);--r:14px;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;user-select:none}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 32px;border-radius:100px;border:none;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,#4f8ef7,#6366f1);color:#fff;box-shadow:0 4px 24px rgba(79,142,247,.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(79,142,247,.5)}
+.btn-primary:active{transform:translateY(0)}
+.btn-success{background:linear-gradient(135deg,#4ade80,#22c55e);color:#052e16;box-shadow:0 4px 20px rgba(74,222,128,.35)}
+.btn-success:hover{transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface);color:var(--text)}
+.btn-lg{padding:18px 48px;font-size:18px}
+.btn-sm{padding:8px 20px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* WELCOME */
+#screen-welcome{background:radial-gradient(ellipse at 20% 20%,#1a0a2e,var(--bg) 60%),radial-gradient(ellipse at 80% 80%,#0a2e0a,var(--bg) 60%);align-items:center;justify-content:center;text-align:center;padding:40px 24px;position:relative;overflow:hidden}
+.flag-stripe{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#0055A4 33.3%,#fff 33.3% 66.6%,#EF4135 66.6%)}
+.welcome-flag{font-size:88px;margin-bottom:16px;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.welcome-title{font-size:clamp(38px,8vw,68px);font-weight:900;background:linear-gradient(135deg,#fff,#4f8ef7,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-bottom:12px}
+.welcome-sub{font-size:clamp(14px,3vw,18px);color:var(--muted);margin-bottom:40px;max-width:480px}
+.features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto 40px;width:100%}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 10px;text-align:center}
+.feature-icon{font-size:26px;margin-bottom:6px}
+.feature-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+@media(max-width:480px){.features-grid{grid-template-columns:1fr 1fr}}
+
+/* SETUP */
+#screen-setup{align-items:center;justify-content:center;padding:40px 24px}
+.setup-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:36px;max-width:460px;width:100%;text-align:center}
+.setup-title{font-size:26px;font-weight:800;margin-bottom:6px}
+.setup-sub{color:var(--muted);margin-bottom:28px}
+.avatar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}
+.avatar-opt{aspect-ratio:1;font-size:28px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:2px solid transparent;border-radius:12px;cursor:pointer;transition:all .2s}
+.avatar-opt:hover{transform:scale(1.1)}
+.avatar-opt.sel{border-color:var(--blue);background:rgba(79,142,247,.2);transform:scale(1.1)}
+.input-group{margin-bottom:20px;text-align:left}
+.input-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.input-field{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 15px;color:var(--text);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s}
+.input-field:focus{border-color:var(--blue)}
+.input-field::placeholder{color:var(--muted)}
+
+/* MAP */
+#screen-map{padding-bottom:80px}
+.map-header{background:linear-gradient(180deg,var(--surface),transparent);padding:24px 24px 20px;border-bottom:1px solid var(--border)}
+.player-banner{display:flex;align-items:center;gap:16px;max-width:700px;margin:0 auto 18px}
+.player-avatar{font-size:40px;background:var(--surface2);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);flex-shrink:0}
+.player-info{flex:1}
+.player-name{font-size:19px;font-weight:800}
+.player-level-label{color:var(--muted);font-size:13px;margin-top:2px}
+.player-stats{display:flex;gap:20px}
+.stat-val{font-size:20px;font-weight:900;color:var(--gold)}
+.stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.map-xp-wrap{max-width:700px;margin:0 auto}
+.map-xp-info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.map-xp-track{background:var(--surface2);border-radius:100px;height:8px;overflow:hidden}
+.map-xp-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width 1s ease}
+.levels-container{max-width:700px;margin:0 auto;padding:24px}
+.level-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:transform .2s,box-shadow .2s;margin-bottom:14px}
+.level-card:not(.locked):hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.level-card.locked{opacity:.45}
+.level-hdr{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}
+.level-icon{font-size:30px;width:52px;height:52px;background:var(--surface2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.level-info{flex:1}
+.level-num{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}
+.level-name{font-size:17px;font-weight:800;margin-top:1px}
+.level-desc{font-size:12px;color:var(--muted);margin-top:1px}
+.level-badge{font-size:11px;font-weight:700;padding:5px 12px;border-radius:100px;background:var(--surface2);color:var(--muted);flex-shrink:0}
+.level-badge.done{background:rgba(74,222,128,.15);color:var(--green)}
+.level-badge.cur{background:rgba(79,142,247,.15);color:var(--blue)}
+.level-lessons{padding:0 18px 14px;display:none;flex-direction:column;gap:7px}
+.level-lessons.open{display:flex}
+.lesson-item{display:flex;align-items:center;gap:12px;padding:11px 13px;background:var(--surface2);border-radius:11px;cursor:pointer;transition:all .2s;border:1px solid transparent}
+.lesson-item:hover:not(.locked){border-color:rgba(79,142,247,.3);background:rgba(79,142,247,.08)}
+.lesson-item.locked{opacity:.4;cursor:not-allowed}
+.lesson-icon{font-size:20px;flex-shrink:0}
+.lesson-info{flex:1}
+.lesson-name{font-size:14px;font-weight:700}
+.lesson-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.lesson-stars{display:flex;gap:2px;flex-shrink:0}
+.lesson-star{font-size:14px}
+
+/* GAME */
+#screen-game{background:var(--bg)}
+.game-hdr{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 18px}
+.hud{display:flex;align-items:center;gap:14px;max-width:700px;margin:0 auto}
+.hud-back{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px;transition:color .2s;flex-shrink:0}
+.hud-back:hover{color:var(--text)}
+.hud-hearts{display:flex;gap:3px;flex-shrink:0}
+.heart{font-size:19px;transition:all .3s}
+.heart.empty{filter:grayscale(1) opacity(.25)}
+@keyframes heartLost{0%{transform:scale(1)}50%{transform:scale(1.6);filter:none}100%{transform:scale(1);filter:grayscale(1) opacity(.25)}}
+.hud-prog-wrap{flex:1;background:var(--surface2);border-radius:100px;height:9px;overflow:hidden}
+.hud-prog-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.hud-streak{display:flex;align-items:center;gap:3px;color:var(--gold);font-weight:800;font-size:14px;flex-shrink:0}
+.hud-xp{display:flex;align-items:center;gap:3px;color:var(--purple);font-weight:700;font-size:13px;flex-shrink:0}
+.question-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 18px 110px;max-width:700px;margin:0 auto;width:100%}
+.q-type-badge{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:18px;align-self:flex-start}
+
+/* MULTIPLE CHOICE */
+.mc-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px 24px;width:100%;text-align:center;margin-bottom:22px}
+.mc-emoji{font-size:56px;margin-bottom:10px;display:block}
+.mc-word{font-size:30px;font-weight:900;color:#fff;margin-bottom:6px}
+.mc-question{font-size:14px;color:var(--muted);margin-top:6px}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.opt-btn{background:var(--surface);border:2px solid var(--border);border-radius:13px;padding:15px 12px;color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;min-height:58px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.opt-btn:hover:not(:disabled){border-color:var(--blue);background:rgba(79,142,247,.1);transform:translateY(-2px)}
+.opt-btn.correct{background:rgba(74,222,128,.12);border-color:var(--green);color:var(--green);animation:pulse .4s ease}
+.opt-btn.wrong{background:rgba(248,113,113,.12);border-color:#f87171;color:#f87171;animation:shake .4s ease}
+.opt-btn:disabled{cursor:not-allowed}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media(max-width:480px){.options-grid{grid-template-columns:1fr}}
+
+/* FLASHCARD */
+.fc-wrap{width:100%;perspective:1200px;margin-bottom:22px}
+.fc{position:relative;width:100%;height:220px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;background:var(--surface);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc-back{transform:rotateY(180deg);background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(167,139,250,.08));border-color:rgba(79,142,247,.25)}
+.fc-emoji{font-size:52px;margin-bottom:10px}
+.fc-word{font-size:30px;font-weight:900;margin-bottom:5px}
+.fc-hint{font-size:12px;color:var(--muted)}
+.fc-tap{font-size:11px;color:var(--muted);position:absolute;bottom:14px;right:16px}
+.fc-translation{font-size:24px;font-weight:800;color:var(--blue);margin-bottom:10px}
+.fc-ex{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:3px}
+.fc-ex-en{font-size:12px;color:var(--muted)}
+.fc-actions{display:flex;gap:10px;width:100%}
+
+/* FILL IN BLANK */
+.fib-context{font-size:14px;color:var(--muted);text-align:center;margin-bottom:8px}
+.fib-sentence{font-size:clamp(17px,4vw,21px);font-weight:600;text-align:center;line-height:1.8;margin-bottom:20px}
+.fib-blank{display:inline-block;min-width:110px;height:34px;background:var(--surface2);border-radius:7px;border-bottom:3px solid var(--blue);vertical-align:middle;text-align:center;line-height:34px;font-weight:800;color:var(--blue);transition:all .3s;padding:0 8px;font-size:14px}
+.fib-blank.correct{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.1)}
+.fib-blank.wrong{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.fib-translation{font-size:14px;color:var(--muted);text-align:center;margin-bottom:20px;font-style:italic}
+.word-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{padding:9px 18px;background:var(--surface);border:2px solid var(--border);border-radius:100px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text)}
+.chip:hover:not(:disabled){border-color:var(--blue);background:rgba(79,142,247,.1);transform:translateY(-2px)}
+.chip:disabled{opacity:.3;cursor:not-allowed}
+
+/* MATCH PAIRS */
+.match-wrap{width:100%;margin-bottom:14px}
+.match-instructions{font-size:13px;color:var(--muted);text-align:center;margin-bottom:14px}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-col{display:flex;flex-direction:column;gap:7px}
+.match-item{padding:13px 14px;background:var(--surface);border:2px solid var(--border);border-radius:11px;cursor:pointer;transition:all .2s;font-size:13px;font-weight:600;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.match-item:hover:not(.matched){border-color:rgba(79,142,247,.4)}
+.match-item.sel{border-color:var(--blue);background:rgba(79,142,247,.18)}
+.match-item.matched{border-color:var(--green);background:rgba(74,222,128,.1);color:var(--green);cursor:default}
+.match-item.wrong-flash{border-color:#f87171;animation:shake .35s ease}
+.match-progress{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+
+/* FEEDBACK BAR */
+.feedback-bar{position:fixed;bottom:0;left:0;right:0;padding:14px 20px;display:flex;align-items:center;gap:14px;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);z-index:200}
+.feedback-bar.vis{transform:translateY(0)}
+.feedback-bar.ok{background:rgba(20,83,45,.95);backdrop-filter:blur(10px);border-top:2px solid var(--green)}
+.feedback-bar.bad{background:rgba(127,29,29,.95);backdrop-filter:blur(10px);border-top:2px solid #f87171}
+.fb-icon{font-size:26px;flex-shrink:0}
+.fb-content{flex:1}
+.fb-title{font-size:15px;font-weight:800}
+.feedback-bar.ok .fb-title{color:var(--green)}
+.feedback-bar.bad .fb-title{color:#f87171}
+.fb-detail{font-size:13px;color:rgba(255,255,255,.65);margin-top:1px}
+.fb-next{background:#fff;border:none;border-radius:11px;padding:11px 18px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;flex-shrink:0;transition:all .2s}
+.feedback-bar.ok .fb-next{color:#14532d}
+.feedback-bar.bad .fb-next{color:#7f1d1d}
+.fb-next:hover{transform:scale(1.05)}
+
+/* RESULTS */
+#screen-results{align-items:center;justify-content:center;padding:40px 24px}
+.results-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:36px;max-width:460px;width:100%;text-align:center}
+.results-title{font-size:28px;font-weight:900;margin-bottom:6px}
+.results-sub{color:var(--muted);margin-bottom:24px}
+.stars-row{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
+.r-star{font-size:44px;animation:starPop .4s ease both}
+.r-star:nth-child(1){animation-delay:.1s}
+.r-star:nth-child(2){animation-delay:.3s}
+.r-star:nth-child(3){animation-delay:.5s}
+@keyframes starPop{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.results-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px}
+.rs{background:var(--surface2);border-radius:12px;padding:14px 10px;text-align:center}
+.rs-val{font-size:22px;font-weight:900}
+.rs-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+.xp-gained{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.25);border-radius:12px;padding:14px;margin-bottom:22px;font-weight:800;color:var(--purple);font-size:17px}
+.results-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* PROFILE */
+#screen-profile{padding-bottom:80px}
+.prof-hdr{background:linear-gradient(180deg,var(--surface),transparent);padding:28px 24px;text-align:center;border-bottom:1px solid var(--border)}
+.prof-avatar-lg{font-size:66px;background:var(--surface2);width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;border:3px solid var(--border)}
+.prof-name{font-size:26px;font-weight:900;margin-bottom:4px}
+.prof-rank{display:inline-block;padding:4px 16px;border-radius:100px;font-size:12px;font-weight:700;background:rgba(79,142,247,.18);color:var(--blue);margin-bottom:22px}
+.prof-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:440px;margin:0 auto}
+.ps{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px 10px;text-align:center}
+.ps-val{font-size:22px;font-weight:900}
+.ps-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+.achiev-section{padding:22px;max-width:700px;margin:0 auto}
+.section-title{font-size:17px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.achiev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ach-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px;text-align:center;transition:all .2s}
+.ach-card.got{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.05)}
+.ach-card.lck{opacity:.35}
+.ach-icon{font-size:34px;margin-bottom:7px}
+.ach-name{font-size:12px;font-weight:800;margin-bottom:3px}
+.ach-desc{font-size:11px;color:var(--muted)}
+.vocab-section{padding:0 22px 22px;max-width:700px;margin:0 auto}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.vocab-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px;text-align:center}
+.vocab-emoji{font-size:24px;margin-bottom:4px}
+.vocab-fr{font-size:13px;font-weight:700}
+.vocab-en{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:8px 0 10px;z-index:150}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:inherit;transition:color .2s;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.nav-item:hover{color:var(--text)}
+.nav-item.active{color:var(--blue)}
+.nav-icon{font-size:20px}
+
+/* ACHIEVEMENT TOAST */
+.ach-toast{position:fixed;top:18px;right:18px;background:linear-gradient(135deg,rgba(251,191,36,.15),rgba(251,191,36,.05));border:1px solid rgba(251,191,36,.4);border-radius:15px;padding:14px 18px;display:flex;align-items:center;gap:11px;z-index:1000;transform:translateX(140%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);max-width:280px;backdrop-filter:blur(10px)}
+.ach-toast.show{transform:translateX(0)}
+.at-icon{font-size:30px;flex-shrink:0}
+.at-label{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.at-name{font-size:14px;font-weight:800}
+.at-desc{font-size:11px;color:var(--muted)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:all .3s}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:36px;max-width:380px;width:90%;text-align:center;transform:scale(.8);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.modal-overlay.open .modal-card{transform:scale(1)}
+.modal-emoji{font-size:60px;margin-bottom:14px;display:block}
+.modal-title{font-size:26px;font-weight:900;margin-bottom:7px}
+.modal-sub{color:var(--muted);margin-bottom:24px;font-size:15px}
+
+/* FX */
+.confetti-p{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:999}
+.xp-float{position:fixed;font-size:18px;font-weight:900;color:var(--purple);pointer-events:none;z-index:998;animation:xpFloat 1.4s ease forwards}
+@keyframes xpFloat{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-55px) scale(1.4)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.streak-flash{position:fixed;inset:0;pointer-events:none;z-index:900;animation:sfAnim .6s ease}
+@keyframes sfAnim{0%,100%{background:transparent}50%{background:rgba(251,191,36,.07)}}
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="screen-welcome" class="screen">
+  <div class="flag-stripe"></div>
+  <span class="welcome-flag">🇫🇷</span>
+  <h1 class="welcome-title">Bonjour Quest</h1>
+  <p class="welcome-sub">Learn French from zero to fluent — through games, challenges &amp; instant feedback</p>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feature-icon">🎮</div><div class="feature-label">Gamified</div></div>
+    <div class="feature-card"><div class="feature-icon">🧠</div><div class="feature-label">Smart Review</div></div>
+    <div class="feature-card"><div class="feature-icon">🏆</div><div class="feature-label">Achievements</div></div>
+    <div class="feature-card"><div class="feature-icon">📈</div><div class="feature-label">6 Levels</div></div>
+  </div>
+  <button class="btn btn-primary btn-lg" onclick="showSetup()">Commencer →</button>
+</div>
+
+<!-- SETUP SCREEN -->
+<div id="screen-setup" class="screen">
+  <div class="setup-card">
+    <div class="setup-title">👋 Bienvenue!</div>
+    <p class="setup-sub">Choose your avatar and enter your name to begin</p>
+    <div class="avatar-grid" id="avatar-grid"></div>
+    <div class="input-group">
+      <label class="input-label">Your Name</label>
+      <input class="input-field" id="player-name-input" type="text" placeholder="e.g. Alex" maxlength="20"
+        onkeydown="if(event.key==='Enter')startGame()">
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="startGame()">Start Learning! 🚀</button>
+  </div>
+</div>
+
+<!-- MAP SCREEN -->
+<div id="screen-map" class="screen">
+  <div class="map-header">
+    <div class="player-banner">
+      <div class="player-avatar" id="map-avatar"></div>
+      <div class="player-info">
+        <div class="player-name" id="map-name"></div>
+        <div class="player-level-label" id="map-level-label"></div>
+      </div>
+      <div class="player-stats">
+        <div><div class="stat-val" id="map-xp-val">0</div><div class="stat-lbl">XP</div></div>
+        <div><div class="stat-val" id="map-streak-val">0</div><div class="stat-lbl">🔥 Best</div></div>
+      </div>
+    </div>
+    <div class="map-xp-wrap">
+      <div class="map-xp-info"><span id="map-xp-label">Level 1</span><span id="map-xp-next">0 / 200 XP</span></div>
+      <div class="map-xp-track"><div class="map-xp-fill" id="map-xp-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="levels-container" id="levels-container"></div>
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-map" onclick="showMap()"><span class="nav-icon">🗺️</span>Map</button>
+    <button class="nav-item" id="nav-profile" onclick="showProfile()"><span class="nav-icon">👤</span>Profile</button>
+  </nav>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="screen-game" class="screen">
+  <div class="game-hdr">
+    <div class="hud">
+      <button class="hud-back" onclick="confirmExit()">✕</button>
+      <div class="hud-hearts" id="hud-hearts"></div>
+      <div class="hud-prog-wrap"><div class="hud-prog-bar" id="hud-prog" style="width:0%"></div></div>
+      <div class="hud-streak" id="hud-streak">🔥0</div>
+      <div class="hud-xp" id="hud-xp">⭐0</div>
+    </div>
+  </div>
+  <div class="question-wrap" id="question-wrap"></div>
+  <div class="feedback-bar" id="feedback-bar">
+    <div class="fb-icon" id="fb-icon"></div>
+    <div class="fb-content">
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-detail" id="fb-detail"></div>
+    </div>
+    <button class="fb-next" onclick="nextQuestion()">Continue →</button>
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="screen-results" class="screen">
+  <div class="results-card">
+    <div class="results-title" id="res-title"></div>
+    <p class="results-sub" id="res-sub"></p>
+    <div class="stars-row" id="res-stars"></div>
+    <div class="results-stats">
+      <div class="rs"><div class="rs-val" id="res-correct" style="color:var(--green)"></div><div class="rs-lbl">Correct</div></div>
+      <div class="rs"><div class="rs-val" id="res-wrong" style="color:#f87171"></div><div class="rs-lbl">Wrong</div></div>
+      <div class="rs"><div class="rs-val" id="res-acc" style="color:var(--blue)"></div><div class="rs-lbl">Accuracy</div></div>
+    </div>
+    <div class="xp-gained" id="res-xp"></div>
+    <div class="results-actions">
+      <button class="btn btn-ghost btn-sm" onclick="showMap()">🗺️ Map</button>
+      <button class="btn btn-primary btn-sm" id="res-next-btn">Next Lesson →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE SCREEN -->
+<div id="screen-profile" class="screen">
+  <div class="prof-hdr">
+    <div class="prof-avatar-lg" id="prof-avatar"></div>
+    <div class="prof-name" id="prof-name"></div>
+    <div class="prof-rank" id="prof-rank"></div>
+    <div class="prof-stats">
+      <div class="ps"><div class="ps-val" id="ps-xp" style="color:var(--purple)"></div><div class="ps-lbl">Total XP</div></div>
+      <div class="ps"><div class="ps-val" id="ps-streak" style="color:var(--gold)"></div><div class="ps-lbl">Best Streak</div></div>
+      <div class="ps"><div class="ps-val" id="ps-lessons" style="color:var(--green)"></div><div class="ps-lbl">Lessons Done</div></div>
+    </div>
+  </div>
+  <div class="achiev-section">
+    <div class="section-title">🏆 Achievements</div>
+    <div class="achiev-grid" id="achiev-grid"></div>
+  </div>
+  <div class="vocab-section">
+    <div class="section-title">📖 Vocabulary Learned</div>
+    <div class="vocab-grid" id="vocab-grid"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="showMap()"><span class="nav-icon">🗺️</span>Map</button>
+    <button class="nav-item active" onclick="showProfile()"><span class="nav-icon">👤</span>Profile</button>
+  </nav>
+</div>
+
+<!-- LEVEL COMPLETE MODAL -->
+<div class="modal-overlay" id="modal-levelup">
+  <div class="modal-card">
+    <span class="modal-emoji">🎉</span>
+    <div class="modal-title" id="modal-title"></div>
+    <p class="modal-sub" id="modal-sub"></p>
+    <button class="btn btn-primary" onclick="closeModal()">Continuez! 🚀</button>
+  </div>
+</div>
+
+<!-- ACHIEVEMENT TOAST -->
+<div class="ach-toast" id="ach-toast">
+  <div class="at-icon" id="at-icon"></div>
+  <div>
+    <div class="at-label">Achievement Unlocked!</div>
+    <div class="at-name" id="at-name"></div>
+    <div class="at-desc" id="at-desc"></div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// CURRICULUM — 6 levels, 3 lessons each, 8-10 vocab
+// =====================================================
+const CURRICULUM = [
+  {
+    id:1, name:"Les Bases", title:"The Basics", emoji:"🌱", color:"#4ade80",
+    desc:"Greetings, numbers & colors",
+    lessons:[
+      { id:"greet", name:"Salutations", emoji:"👋", desc:"Greetings & polite words",
+        vocab:[
+          {fr:"bonjour",      en:"hello / good morning", emoji:"☀️", ex_fr:"Bonjour, comment allez-vous?",    ex_en:"Hello, how are you?"},
+          {fr:"bonsoir",      en:"good evening",          emoji:"🌆", ex_fr:"Bonsoir madame!",                  ex_en:"Good evening, ma'am!"},
+          {fr:"au revoir",    en:"goodbye",               emoji:"👋", ex_fr:"Au revoir et merci!",              ex_en:"Goodbye and thank you!"},
+          {fr:"merci",        en:"thank you",             emoji:"🙏", ex_fr:"Merci beaucoup!",                  ex_en:"Thank you very much!"},
+          {fr:"s'il vous plaît", en:"please",             emoji:"🤲", ex_fr:"Un café, s'il vous plaît.",        ex_en:"A coffee, please."},
+          {fr:"oui",          en:"yes",                   emoji:"✅", ex_fr:"Oui, c'est correct.",              ex_en:"Yes, that is correct."},
+          {fr:"non",          en:"no",                    emoji:"❌", ex_fr:"Non, merci.",                      ex_en:"No, thank you."},
+          {fr:"pardon",       en:"sorry / pardon",        emoji:"😔", ex_fr:"Pardon, je ne comprends pas.",     ex_en:"Sorry, I don't understand."},
+        ]},
+      { id:"numbers", name:"Les Nombres", emoji:"🔢", desc:"Numbers 1–10",
+        vocab:[
+          {fr:"un",    en:"one",   emoji:"1️⃣", ex_fr:"J'ai un chat.",              ex_en:"I have one cat."},
+          {fr:"deux",  en:"two",   emoji:"2️⃣", ex_fr:"Il a deux frères.",          ex_en:"He has two brothers."},
+          {fr:"trois", en:"three", emoji:"3️⃣", ex_fr:"Trois cafés, s'il vous plaît.", ex_en:"Three coffees, please."},
+          {fr:"quatre",en:"four",  emoji:"4️⃣", ex_fr:"Quatre heures du matin.",    ex_en:"Four in the morning."},
+          {fr:"cinq",  en:"five",  emoji:"5️⃣", ex_fr:"Cinq euros.",                ex_en:"Five euros."},
+          {fr:"six",   en:"six",   emoji:"6️⃣", ex_fr:"Six jours par semaine.",     ex_en:"Six days a week."},
+          {fr:"sept",  en:"seven", emoji:"7️⃣", ex_fr:"Sept jours dans une semaine.", ex_en:"Seven days in a week."},
+          {fr:"huit",  en:"eight", emoji:"8️⃣", ex_fr:"Huit heures du soir.",       ex_en:"Eight in the evening."},
+          {fr:"neuf",  en:"nine",  emoji:"9️⃣", ex_fr:"Neuf ans.",                  ex_en:"Nine years old."},
+          {fr:"dix",   en:"ten",   emoji:"🔟", ex_fr:"Dix minutes.",               ex_en:"Ten minutes."},
+        ]},
+      { id:"colors", name:"Les Couleurs", emoji:"🎨", desc:"Colors",
+        vocab:[
+          {fr:"rouge",  en:"red",    emoji:"🔴", ex_fr:"La rose est rouge.",          ex_en:"The rose is red."},
+          {fr:"bleu",   en:"blue",   emoji:"🔵", ex_fr:"Le ciel est bleu.",           ex_en:"The sky is blue."},
+          {fr:"vert",   en:"green",  emoji:"🟢", ex_fr:"L'herbe est verte.",          ex_en:"The grass is green."},
+          {fr:"jaune",  en:"yellow", emoji:"🟡", ex_fr:"Le soleil est jaune.",        ex_en:"The sun is yellow."},
+          {fr:"blanc",  en:"white",  emoji:"⬜", ex_fr:"La neige est blanche.",       ex_en:"The snow is white."},
+          {fr:"noir",   en:"black",  emoji:"⬛", ex_fr:"Le chat est noir.",           ex_en:"The cat is black."},
+          {fr:"orange", en:"orange", emoji:"🟠", ex_fr:"L'orange est orange.",        ex_en:"The orange is orange."},
+          {fr:"violet", en:"purple", emoji:"🟣", ex_fr:"Les fleurs sont violettes.",  ex_en:"The flowers are purple."},
+        ]},
+    ]
+  },
+  {
+    id:2, name:"Ma Vie", title:"My Life", emoji:"🏠", color:"#4f8ef7",
+    desc:"Family, animals & home",
+    lessons:[
+      { id:"family", name:"La Famille", emoji:"👨‍👩‍👧‍👦", desc:"Family members",
+        vocab:[
+          {fr:"le père",  en:"father",   emoji:"👨", ex_fr:"Mon père est médecin.",     ex_en:"My father is a doctor."},
+          {fr:"la mère",  en:"mother",   emoji:"👩", ex_fr:"Ma mère cuisine bien.",      ex_en:"My mother cooks well."},
+          {fr:"le frère", en:"brother",  emoji:"👦", ex_fr:"J'ai un frère.",             ex_en:"I have a brother."},
+          {fr:"la sœur",  en:"sister",   emoji:"👧", ex_fr:"Ma sœur est étudiante.",     ex_en:"My sister is a student."},
+          {fr:"le fils",  en:"son",      emoji:"👶", ex_fr:"C'est mon fils.",            ex_en:"That is my son."},
+          {fr:"la fille", en:"daughter", emoji:"👧", ex_fr:"Ma fille a cinq ans.",       ex_en:"My daughter is five years old."},
+          {fr:"le mari",  en:"husband",  emoji:"💑", ex_fr:"Mon mari est gentil.",       ex_en:"My husband is kind."},
+          {fr:"la femme", en:"wife",     emoji:"💑", ex_fr:"Ma femme est professeure.",  ex_en:"My wife is a teacher."},
+        ]},
+      { id:"animals", name:"Les Animaux", emoji:"🐾", desc:"Animals",
+        vocab:[
+          {fr:"le chien",     en:"dog",      emoji:"🐕", ex_fr:"Le chien aboie.",          ex_en:"The dog barks."},
+          {fr:"le chat",      en:"cat",      emoji:"🐈", ex_fr:"Le chat dort.",             ex_en:"The cat sleeps."},
+          {fr:"le cheval",    en:"horse",    emoji:"🐴", ex_fr:"Le cheval court vite.",     ex_en:"The horse runs fast."},
+          {fr:"l'oiseau",     en:"bird",     emoji:"🐦", ex_fr:"L'oiseau chante.",          ex_en:"The bird sings."},
+          {fr:"le poisson",   en:"fish",     emoji:"🐟", ex_fr:"Le poisson nage.",          ex_en:"The fish swims."},
+          {fr:"le lapin",     en:"rabbit",   emoji:"🐰", ex_fr:"Le lapin est blanc.",       ex_en:"The rabbit is white."},
+          {fr:"la vache",     en:"cow",      emoji:"🐄", ex_fr:"La vache mange l'herbe.",   ex_en:"The cow eats grass."},
+          {fr:"l'éléphant",   en:"elephant", emoji:"🐘", ex_fr:"L'éléphant est grand.",     ex_en:"The elephant is big."},
+        ]},
+      { id:"house", name:"La Maison", emoji:"🏡", desc:"Around the house",
+        vocab:[
+          {fr:"la maison",      en:"house / home",  emoji:"🏠", ex_fr:"Ma maison est grande.",       ex_en:"My house is big."},
+          {fr:"la cuisine",     en:"kitchen",       emoji:"🍳", ex_fr:"Je cuisine dans la cuisine.", ex_en:"I cook in the kitchen."},
+          {fr:"le salon",       en:"living room",   emoji:"🛋️", ex_fr:"Nous regardons la télé.",    ex_en:"We watch TV in the living room."},
+          {fr:"la chambre",     en:"bedroom",       emoji:"🛏️", ex_fr:"Je dors dans ma chambre.",   ex_en:"I sleep in my bedroom."},
+          {fr:"la salle de bain", en:"bathroom",    emoji:"🚿", ex_fr:"La salle de bain est propre.", ex_en:"The bathroom is clean."},
+          {fr:"la porte",       en:"door",          emoji:"🚪", ex_fr:"Fermez la porte!",            ex_en:"Close the door!"},
+          {fr:"la fenêtre",     en:"window",        emoji:"🪟", ex_fr:"Ouvre la fenêtre.",           ex_en:"Open the window."},
+          {fr:"le jardin",      en:"garden",        emoji:"🌿", ex_fr:"Le jardin est beau.",         ex_en:"The garden is beautiful."},
+        ]},
+    ]
+  },
+  {
+    id:3, name:"Manger & Boire", title:"Food & Drink", emoji:"🍽️", color:"#fb923c",
+    desc:"Food, drinks & restaurant",
+    lessons:[
+      { id:"food", name:"La Nourriture", emoji:"🥗", desc:"Common foods",
+        vocab:[
+          {fr:"le pain",      en:"bread",       emoji:"🍞", ex_fr:"Je mange du pain.",          ex_en:"I eat bread."},
+          {fr:"le fromage",   en:"cheese",      emoji:"🧀", ex_fr:"J'aime le fromage français.", ex_en:"I love French cheese."},
+          {fr:"le poulet",    en:"chicken",     emoji:"🍗", ex_fr:"Le poulet est délicieux.",    ex_en:"The chicken is delicious."},
+          {fr:"la pomme",     en:"apple",       emoji:"🍎", ex_fr:"Une pomme par jour.",         ex_en:"One apple a day."},
+          {fr:"la soupe",     en:"soup",        emoji:"🍜", ex_fr:"La soupe est chaude.",        ex_en:"The soup is hot."},
+          {fr:"le gâteau",    en:"cake",        emoji:"🎂", ex_fr:"J'adore le gâteau.",          ex_en:"I love cake."},
+          {fr:"les légumes",  en:"vegetables",  emoji:"🥦", ex_fr:"Mange tes légumes!",          ex_en:"Eat your vegetables!"},
+          {fr:"le beurre",    en:"butter",      emoji:"🧈", ex_fr:"Du pain avec du beurre.",     ex_en:"Bread with butter."},
+        ]},
+      { id:"drinks", name:"Les Boissons", emoji:"☕", desc:"Drinks",
+        vocab:[
+          {fr:"l'eau",           en:"water",          emoji:"💧", ex_fr:"Un verre d'eau.",          ex_en:"A glass of water."},
+          {fr:"le café",         en:"coffee",         emoji:"☕", ex_fr:"Je prends un café.",       ex_en:"I have a coffee."},
+          {fr:"le thé",          en:"tea",            emoji:"🍵", ex_fr:"Un thé au citron.",        ex_en:"A lemon tea."},
+          {fr:"le vin",          en:"wine",           emoji:"🍷", ex_fr:"Un verre de vin rouge.",   ex_en:"A glass of red wine."},
+          {fr:"la bière",        en:"beer",           emoji:"🍺", ex_fr:"Une bière fraîche.",       ex_en:"A cold beer."},
+          {fr:"le jus d'orange", en:"orange juice",   emoji:"🍊", ex_fr:"Un jus d'orange frais.",  ex_en:"A fresh orange juice."},
+          {fr:"le lait",         en:"milk",           emoji:"🥛", ex_fr:"Un verre de lait.",        ex_en:"A glass of milk."},
+          {fr:"le chocolat chaud", en:"hot chocolate",emoji:"🍫", ex_fr:"Un chocolat chaud.",       ex_en:"A hot chocolate."},
+        ]},
+      { id:"restaurant", name:"Au Restaurant", emoji:"🍽️", desc:"At the restaurant",
+        vocab:[
+          {fr:"la table",    en:"table",            emoji:"🪑", ex_fr:"Une table pour deux.",      ex_en:"A table for two."},
+          {fr:"le menu",     en:"menu",             emoji:"📋", ex_fr:"Le menu, s'il vous plaît.", ex_en:"The menu, please."},
+          {fr:"l'addition",  en:"the bill",         emoji:"🧾", ex_fr:"L'addition, s'il vous plaît.", ex_en:"The bill, please."},
+          {fr:"le serveur",  en:"waiter",           emoji:"🧑‍🍳", ex_fr:"Le serveur est sympa.",   ex_en:"The waiter is nice."},
+          {fr:"délicieux",   en:"delicious",        emoji:"😋", ex_fr:"C'est délicieux!",          ex_en:"That is delicious!"},
+          {fr:"j'ai faim",   en:"I am hungry",      emoji:"🤤", ex_fr:"J'ai très faim ce soir.",   ex_en:"I am very hungry tonight."},
+          {fr:"j'ai soif",   en:"I am thirsty",     emoji:"😤", ex_fr:"J'ai soif.",                ex_en:"I am thirsty."},
+          {fr:"c'est bon",   en:"it is good",       emoji:"👍", ex_fr:"C'est très bon, merci!",    ex_en:"It is very good, thank you!"},
+        ]},
+    ]
+  },
+  {
+    id:4, name:"En Ville", title:"In the City", emoji:"🏙️", color:"#a78bfa",
+    desc:"Transport, places & directions",
+    lessons:[
+      { id:"transport", name:"Les Transports", emoji:"🚂", desc:"Getting around",
+        vocab:[
+          {fr:"le train",  en:"train",     emoji:"🚂", ex_fr:"Je prends le train.",       ex_en:"I take the train."},
+          {fr:"l'avion",   en:"airplane",  emoji:"✈️", ex_fr:"L'avion part à midi.",      ex_en:"The plane leaves at noon."},
+          {fr:"le bus",    en:"bus",       emoji:"🚌", ex_fr:"Le bus numéro dix.",         ex_en:"Bus number ten."},
+          {fr:"le taxi",   en:"taxi",      emoji:"🚕", ex_fr:"Appelons un taxi!",          ex_en:"Let's call a taxi!"},
+          {fr:"le vélo",   en:"bicycle",   emoji:"🚲", ex_fr:"Je vais au travail à vélo.", ex_en:"I go to work by bicycle."},
+          {fr:"la voiture",en:"car",       emoji:"🚗", ex_fr:"Sa voiture est rouge.",      ex_en:"His car is red."},
+          {fr:"le métro",  en:"subway / metro", emoji:"🚇", ex_fr:"Je prends le métro.", ex_en:"I take the metro."},
+          {fr:"le bateau", en:"boat",      emoji:"⛵", ex_fr:"Un bateau sur la Seine.",    ex_en:"A boat on the Seine."},
+        ]},
+      { id:"places", name:"Les Lieux", emoji:"📍", desc:"Places in the city",
+        vocab:[
+          {fr:"l'hôtel",        en:"hotel",        emoji:"🏨", ex_fr:"Je dors à l'hôtel.",          ex_en:"I sleep at the hotel."},
+          {fr:"la gare",        en:"train station", emoji:"🚉", ex_fr:"La gare est proche.",         ex_en:"The station is nearby."},
+          {fr:"l'aéroport",     en:"airport",      emoji:"🛫", ex_fr:"L'aéroport de Paris.",        ex_en:"The Paris airport."},
+          {fr:"le musée",       en:"museum",       emoji:"🏛️", ex_fr:"Le Louvre est un grand musée.", ex_en:"The Louvre is a great museum."},
+          {fr:"la plage",       en:"beach",        emoji:"🏖️", ex_fr:"On va à la plage!",           ex_en:"We are going to the beach!"},
+          {fr:"l'hôpital",      en:"hospital",     emoji:"🏥", ex_fr:"L'hôpital est ouvert.",       ex_en:"The hospital is open."},
+          {fr:"la pharmacie",   en:"pharmacy",     emoji:"💊", ex_fr:"La pharmacie est là-bas.",    ex_en:"The pharmacy is over there."},
+          {fr:"la bibliothèque",en:"library",      emoji:"📚", ex_fr:"Je lis à la bibliothèque.",   ex_en:"I read at the library."},
+        ]},
+      { id:"directions", name:"Les Directions", emoji:"🗺️", desc:"Asking for directions",
+        vocab:[
+          {fr:"à gauche",       en:"to the left",     emoji:"⬅️", ex_fr:"Tournez à gauche.",        ex_en:"Turn to the left."},
+          {fr:"à droite",       en:"to the right",    emoji:"➡️", ex_fr:"Tournez à droite.",        ex_en:"Turn to the right."},
+          {fr:"tout droit",     en:"straight ahead",  emoji:"⬆️", ex_fr:"Continuez tout droit.",    ex_en:"Continue straight ahead."},
+          {fr:"près de",        en:"near / close to", emoji:"📍", ex_fr:"C'est près de la gare.",   ex_en:"It is near the station."},
+          {fr:"loin de",        en:"far from",        emoji:"🗺️", ex_fr:"C'est loin d'ici.",        ex_en:"It is far from here."},
+          {fr:"où est...?",     en:"where is...?",    emoji:"❓", ex_fr:"Où est la pharmacie?",     ex_en:"Where is the pharmacy?"},
+          {fr:"je suis perdu",  en:"I am lost",       emoji:"😕", ex_fr:"Aidez-moi, je suis perdu.", ex_en:"Help me, I am lost."},
+          {fr:"merci beaucoup", en:"thank you very much", emoji:"🙏", ex_fr:"Merci beaucoup!",      ex_en:"Thank you very much!"},
+        ]},
+    ]
+  },
+  {
+    id:5, name:"Grammaire", title:"Grammar", emoji:"📝", color:"#f43f5e",
+    desc:"Verbs, present & past tense",
+    lessons:[
+      { id:"verbs", name:"Les Verbes", emoji:"⚡", desc:"Essential verbs",
+        vocab:[
+          {fr:"être",     en:"to be",             emoji:"⚡", ex_fr:"Je suis heureux.",          ex_en:"I am happy."},
+          {fr:"avoir",    en:"to have",            emoji:"✋", ex_fr:"J'ai un livre.",            ex_en:"I have a book."},
+          {fr:"aller",    en:"to go",              emoji:"🚶", ex_fr:"Je vais au marché.",        ex_en:"I go to the market."},
+          {fr:"faire",    en:"to do / make",       emoji:"🔨", ex_fr:"Je fais du sport.",         ex_en:"I do sport."},
+          {fr:"vouloir",  en:"to want",            emoji:"💭", ex_fr:"Je veux apprendre le français.", ex_en:"I want to learn French."},
+          {fr:"pouvoir",  en:"can / to be able to",emoji:"💪", ex_fr:"Tu peux parler lentement?", ex_en:"Can you speak slowly?"},
+          {fr:"parler",   en:"to speak",           emoji:"💬", ex_fr:"Je parle français.",         ex_en:"I speak French."},
+          {fr:"manger",   en:"to eat",             emoji:"🍽️", ex_fr:"Nous mangeons ensemble.",   ex_en:"We eat together."},
+        ]},
+      { id:"present", name:"Le Présent", emoji:"📅", desc:"Present tense key phrases",
+        vocab:[
+          {fr:"je suis",          en:"I am",         emoji:"👤", ex_fr:"Je suis étudiant.",     ex_en:"I am a student."},
+          {fr:"tu es",            en:"you are",      emoji:"👥", ex_fr:"Tu es sympa.",           ex_en:"You are nice."},
+          {fr:"il est / elle est",en:"he/she is",    emoji:"👫", ex_fr:"Elle est professeure.",  ex_en:"She is a teacher."},
+          {fr:"nous sommes",      en:"we are",       emoji:"👨‍👩‍👦", ex_fr:"Nous sommes amis.",   ex_en:"We are friends."},
+          {fr:"j'habite",         en:"I live",       emoji:"🏠", ex_fr:"J'habite à Paris.",      ex_en:"I live in Paris."},
+          {fr:"je travaille",     en:"I work",       emoji:"💼", ex_fr:"Je travaille chaque jour.", ex_en:"I work every day."},
+          {fr:"j'aime",           en:"I like / love",emoji:"❤️", ex_fr:"J'aime le chocolat.",   ex_en:"I love chocolate."},
+          {fr:"je comprends",     en:"I understand", emoji:"💡", ex_fr:"Je comprends maintenant.", ex_en:"I understand now."},
+        ]},
+      { id:"past", name:"Le Passé", emoji:"⏮️", desc:"Passé composé (past tense)",
+        vocab:[
+          {fr:"j'ai mangé",  en:"I ate",         emoji:"🍽️✓", ex_fr:"J'ai mangé une pizza hier.", ex_en:"I ate a pizza yesterday."},
+          {fr:"j'ai vu",     en:"I saw",          emoji:"👁️✓", ex_fr:"J'ai vu un film super.",     ex_en:"I saw a great movie."},
+          {fr:"j'ai dit",    en:"I said",         emoji:"💬✓", ex_fr:"J'ai dit bonjour.",           ex_en:"I said hello."},
+          {fr:"je suis allé",en:"I went",         emoji:"🚶✓", ex_fr:"Je suis allé au marché.",     ex_en:"I went to the market."},
+          {fr:"j'ai fait",   en:"I did / made",   emoji:"🔨✓", ex_fr:"J'ai fait mes devoirs.",      ex_en:"I did my homework."},
+          {fr:"j'ai pris",   en:"I took",         emoji:"✋✓", ex_fr:"J'ai pris le train.",         ex_en:"I took the train."},
+          {fr:"j'ai aimé",   en:"I liked / loved",emoji:"❤️✓", ex_fr:"J'ai aimé ce film.",         ex_en:"I liked this movie."},
+          {fr:"j'ai appris", en:"I learned",      emoji:"📚✓", ex_fr:"J'ai appris le français.",    ex_en:"I learned French."},
+        ]},
+    ]
+  },
+  {
+    id:6, name:"Expert", title:"Fluency", emoji:"🏆", color:"#fbbf24",
+    desc:"Idioms, future tense & French culture",
+    lessons:[
+      { id:"future", name:"Le Futur", emoji:"🔮", desc:"Future tense",
+        vocab:[
+          {fr:"je vais manger",  en:"I am going to eat",  emoji:"🍽️➡️", ex_fr:"Je vais manger ce soir.",      ex_en:"I am going to eat tonight."},
+          {fr:"je vais partir",  en:"I am going to leave",emoji:"🚶➡️", ex_fr:"Je vais partir demain.",        ex_en:"I am going to leave tomorrow."},
+          {fr:"je ferai",        en:"I will do",           emoji:"🔨🔮", ex_fr:"Je ferai de mon mieux.",        ex_en:"I will do my best."},
+          {fr:"je mangerai",     en:"I will eat",          emoji:"🍽️🔮", ex_fr:"Je mangerai plus tard.",       ex_en:"I will eat later."},
+          {fr:"demain",          en:"tomorrow",            emoji:"📅",   ex_fr:"À demain!",                    ex_en:"See you tomorrow!"},
+          {fr:"bientôt",         en:"soon",                emoji:"⏳",   ex_fr:"À bientôt!",                   ex_en:"See you soon!"},
+          {fr:"un jour",         en:"one day / someday",   emoji:"🌅",   ex_fr:"Un jour, je parlerai parfaitement.", ex_en:"One day, I will speak perfectly."},
+          {fr:"si tu veux",      en:"if you want",         emoji:"🤔",   ex_fr:"On peut y aller si tu veux.",  ex_en:"We can go if you want."},
+        ]},
+      { id:"idioms", name:"Les Expressions", emoji:"💡", desc:"Idioms & expressions",
+        vocab:[
+          {fr:"il pleut des cordes",        en:"it's raining cats and dogs",  emoji:"🌧️",   ex_fr:"Il pleut des cordes ce matin!",    ex_en:"It's pouring rain this morning!"},
+          {fr:"c'est la vie",               en:"that's life",                  emoji:"🤷",   ex_fr:"J'ai raté le bus. C'est la vie.",  ex_en:"I missed the bus. That's life."},
+          {fr:"coup de foudre",             en:"love at first sight",          emoji:"⚡❤️",  ex_fr:"Ce fut un coup de foudre.",        ex_en:"It was love at first sight."},
+          {fr:"avoir le cafard",            en:"to feel blue / down",          emoji:"😔",   ex_fr:"J'ai un peu le cafard.",           ex_en:"I'm feeling a bit blue."},
+          {fr:"mon œil!",                   en:"no way! (my eye!)",            emoji:"👁️",   ex_fr:"C'est vrai? Mon œil!",             ex_en:"That's true? No way!"},
+          {fr:"casser les pieds",           en:"to annoy / to bug",            emoji:"🦶",   ex_fr:"Tu me casses les pieds!",          ex_en:"You're annoying me!"},
+          {fr:"avoir du pain sur la planche",en:"to have a lot on one's plate",emoji:"🍞",   ex_fr:"J'ai du pain sur la planche.",     ex_en:"I have a lot on my plate."},
+          {fr:"ça marche",                  en:"it works / sounds good",       emoji:"👌",   ex_fr:"Rendez-vous à midi? Ça marche!",   ex_en:"Meet at noon? Sounds good!"},
+        ]},
+      { id:"culture", name:"La Culture", emoji:"🗼", desc:"French culture & advanced vocab",
+        vocab:[
+          {fr:"la baguette",   en:"French bread / baguette",  emoji:"🥖", ex_fr:"Une baguette fraîche du boulanger.", ex_en:"A fresh baguette from the baker."},
+          {fr:"le café au lait",en:"coffee with milk",         emoji:"☕🥛", ex_fr:"Un café au lait le matin.",      ex_en:"A coffee with milk in the morning."},
+          {fr:"la Tour Eiffel",en:"the Eiffel Tower",          emoji:"🗼", ex_fr:"La Tour Eiffel est à Paris.",       ex_en:"The Eiffel Tower is in Paris."},
+          {fr:"le savoir-faire",en:"know-how / expertise",     emoji:"🎓", ex_fr:"Il a un grand savoir-faire.",       ex_en:"He has great expertise."},
+          {fr:"la joie de vivre",en:"joy of living",           emoji:"😄", ex_fr:"Les Français ont la joie de vivre.", ex_en:"The French have joy of living."},
+          {fr:"le rendez-vous", en:"appointment / date",       emoji:"📅", ex_fr:"J'ai un rendez-vous demain.",       ex_en:"I have an appointment tomorrow."},
+          {fr:"enchanté(e)",   en:"pleased to meet you",       emoji:"🤝", ex_fr:"Enchanté de vous rencontrer!",      ex_en:"Pleased to meet you!"},
+          {fr:"à votre santé!", en:"cheers! / to your health!",emoji:"🥂", ex_fr:"Levons nos verres! À votre santé!", ex_en:"Let's raise our glasses! Cheers!"},
+        ]},
+    ]
+  },
+];
+
+const ACHIEVEMENTS_DEF = [
+  {id:"first_step",   name:"Premier Pas",  desc:"Complete your first lesson",    icon:"👶", lesson_req:1},
+  {id:"on_fire",      name:"En Feu!",      desc:"Get a 5-answer streak",          icon:"🔥", streak_req:5},
+  {id:"perfectionist",name:"Perfectionniste",desc:"Get 3 stars on a lesson",     icon:"⭐", star_req:true},
+  {id:"bookworm",     name:"Bibliophile",  desc:"Learn 40 vocabulary words",      icon:"📚", vocab_req:40},
+  {id:"polyglot",     name:"Polyglotte",   desc:"Complete Level 1",               icon:"🌍", level_req:1},
+  {id:"gourmet",      name:"Gourmet",      desc:"Complete Level 3 (Food)",        icon:"🍷", level_req:3},
+  {id:"traveller",    name:"Voyageur",     desc:"Complete Level 4 (City)",        icon:"✈️", level_req:4},
+  {id:"scholar",      name:"Érudit",       desc:"Complete Level 5 (Grammar)",     icon:"📝", level_req:5},
+  {id:"master",       name:"Maître",       desc:"Complete all 6 levels",          icon:"🏆", level_req:6},
+  {id:"cent_xp",      name:"Centurie",     desc:"Earn 100 XP",                    icon:"💯", xp_req:100},
+  {id:"mille_xp",     name:"Millionnaire", desc:"Earn 1000 XP",                   icon:"💰", xp_req:1000},
+];
+
+// =====================================================
+// GAME STATE
+// =====================================================
+let S = {
+  name:"", avatar:"🧑",
+  xp:0, bestStreak:0,
+  achievements:[], completedLessons:{},
+  learnedVocab:[],
+};
+
+let G = {
+  levelId:0, lessonId:"",
+  questions:[], qIdx:0,
+  hearts:3, score:0, wrong:0,
+  sessionXP:0, streak:0,
+  fcFlipped:false, matchState:null,
+};
+
+const AVATARS = ["🧑","👨","👩","🧔","👱","🙋","🧑‍🎓","🧑‍💼","🧑‍🎨","🧑‍🚀"];
+const XP_PER_LEVEL = [0,200,450,750,1100,1500,2000];
+const RANKS = ["Débutant","Apprenant","Conversant","Intermédiaire","Avancé","Expert","Maître"];
+
+// =====================================================
+// INIT
+// =====================================================
+function init(){
+  const saved = localStorage.getItem("bq_v2");
+  if(saved) try{ S={...S,...JSON.parse(saved)}; }catch(e){}
+  renderAvatarGrid();
+  if(S.name) showMap(); else showScreen("welcome");
+}
+
+function renderAvatarGrid(){
+  const g=document.getElementById("avatar-grid");
+  g.innerHTML=AVATARS.map(a=>
+    `<div class="avatar-opt${S.avatar===a?" sel":""}" onclick="selectAvatar('${a}',this)">${a}</div>`
+  ).join("");
+}
+function selectAvatar(a,el){
+  S.avatar=a;
+  document.querySelectorAll(".avatar-opt").forEach(x=>x.classList.remove("sel"));
+  el.classList.add("sel");
+}
+
+function showSetup(){ showScreen("setup"); setTimeout(()=>document.getElementById("player-name-input").value=S.name||"",10); }
+
+function startGame(){
+  const n=document.getElementById("player-name-input").value.trim();
+  if(!n){ document.getElementById("player-name-input").focus(); return; }
+  S.name=n; saveState(); showMap();
+}
+
+// =====================================================
+// NAVIGATION
+// =====================================================
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+id).classList.add("active");
+}
+
+function showMap(){
+  renderMap(); showScreen("map");
+  document.querySelectorAll(".nav-item").forEach((b,i)=>b.classList.toggle("active",i===0));
+}
+
+function showProfile(){
+  renderProfile(); showScreen("profile");
+  document.querySelectorAll("#screen-profile .nav-item, #screen-map .nav-item").forEach(b=>{});
+}
+
+function confirmExit(){
+  if(confirm("Quit this lesson? Progress will be lost.")) showMap();
+}
+
+// =====================================================
+// MAP
+// =====================================================
+function renderMap(){
+  document.getElementById("map-avatar").textContent=S.avatar;
+  document.getElementById("map-name").textContent=S.name;
+  const lvl=getPlayerLevel();
+  document.getElementById("map-level-label").textContent=RANKS[Math.min(lvl,RANKS.length-1)];
+  document.getElementById("map-xp-val").textContent=S.xp;
+  document.getElementById("map-streak-val").textContent=S.bestStreak;
+  const xpFloor=XP_PER_LEVEL[Math.min(lvl,XP_PER_LEVEL.length-1)];
+  const xpCeil=XP_PER_LEVEL[Math.min(lvl+1,XP_PER_LEVEL.length-1)];
+  const pct=xpCeil>xpFloor?Math.min(100,(S.xp-xpFloor)/(xpCeil-xpFloor)*100):100;
+  document.getElementById("map-xp-label").textContent=`Rank: ${RANKS[Math.min(lvl,RANKS.length-1)]}`;
+  document.getElementById("map-xp-next").textContent=`${S.xp} / ${xpCeil} XP`;
+  document.getElementById("map-xp-fill").style.width=pct+"%";
+
+  const cont=document.getElementById("levels-container");
+  cont.innerHTML="";
+  CURRICULUM.forEach((lv,lvidx)=>{
+    const locked=lvidx>0&&!isLevelUnlocked(lv.id);
+    const allDone=lv.lessons.every(l=>getLessonStars(lv.id,l.id)>0);
+    const badge=allDone?"<span class='level-badge done'>✓ Done</span>":
+                (!locked?"<span class='level-badge cur'>Open</span>"):
+                "<span class='level-badge'>🔒 Locked</span>";
+    const card=document.createElement("div");
+    card.className="level-card"+(locked?" locked":"");
+    card.innerHTML=`
+      <div class="level-hdr" onclick="toggleLevel(${lv.id})">
+        <div class="level-icon" style="background:${lv.color}22;color:${lv.color}">${lv.emoji}</div>
+        <div class="level-info">
+          <div class="level-num">Level ${lv.id} — ${lv.title}</div>
+          <div class="level-name">${lv.name}</div>
+          <div class="level-desc">${lv.desc}</div>
+        </div>${badge}
+      </div>
+      <div class="level-lessons" id="ll-${lv.id}">
+        ${lv.lessons.map(ls=>{
+          const stars=getLessonStars(lv.id,ls.id);
+          const starsHtml=[1,2,3].map(n=>`<span class="lesson-star">${n<=stars?"⭐":"☆"}</span>`).join("");
+          return `<div class="lesson-item${locked?" locked":""}" onclick="${locked?"":"startLesson("+lv.id+",'"+ls.id+"')"}">
+            <span class="lesson-icon">${ls.emoji}</span>
+            <div class="lesson-info">
+              <div class="lesson-name">${ls.name}</div>
+              <div class="lesson-meta">${ls.desc} · ${ls.vocab.length} words</div>
+            </div>
+            <div class="lesson-stars">${starsHtml}</div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    cont.appendChild(card);
+    if(!locked&&!allDone) document.getElementById("ll-"+lv.id).classList.add("open");
+  });
+}
+
+function toggleLevel(id){
+  const ll=document.getElementById("ll-"+id);
+  ll.classList.toggle("open");
+}
+
+function isLevelUnlocked(lid){
+  if(lid===1) return true;
+  const prev=CURRICULUM.find(l=>l.id===lid-1);
+  return prev&&prev.lessons.some(ls=>getLessonStars(prev.id,ls.id)>0);
+}
+
+function getLessonStars(lvlId,lessonId){
+  return S.completedLessons[lvlId+"_"+lessonId]||0;
+}
+
+function getPlayerLevel(){
+  let l=0;
+  for(let i=1;i<XP_PER_LEVEL.length;i++){ if(S.xp>=XP_PER_LEVEL[i]) l=i; else break; }
+  return l;
+}
+
+// =====================================================
+// LESSON
+// =====================================================
+function startLesson(levelId,lessonId){
+  const lvl=CURRICULUM.find(l=>l.id===levelId);
+  const lesson=lvl.lessons.find(l=>l.id===lessonId);
+  G={levelId,lessonId,questions:generateQuestions(lesson),qIdx:0,hearts:3,score:0,wrong:0,sessionXP:0,streak:0,fcFlipped:false,matchState:null};
+  showScreen("game"); updateHUD(); showQuestion();
+}
+
+function generateQuestions(lesson){
+  const vocab=shuffle([...lesson.vocab]);
+  const all=getAllVocab();
+  const qs=[];
+  for(let i=0;i<Math.min(3,vocab.length);i++) qs.push(makeMC(vocab[i],lesson.vocab,all,"en_fr"));
+  if(lesson.vocab.length>=4) qs.push(makeMatch(vocab.slice(0,4)));
+  for(let i=0;i<Math.min(3,vocab.length);i++) qs.push(makeMC(vocab[(i+3)%vocab.length],lesson.vocab,all,"fr_en"));
+  for(let i=0;i<Math.min(2,vocab.length);i++) qs.push(makeFC(vocab[(i+6)%vocab.length]));
+  for(let i=0;i<Math.min(2,vocab.length);i++){
+    const v=vocab[(i+8)%vocab.length];
+    if(v.ex_fr) qs.push(makeFIB(v,lesson.vocab,all));
+  }
+  return qs;
+}
+
+function getAllVocab(){ return CURRICULUM.flatMap(l=>l.lessons.flatMap(ls=>ls.vocab)); }
+
+function makeMC(v,lessonVocab,all,dir){
+  let wrongs=shuffle(lessonVocab.filter(x=>x.fr!==v.fr)).slice(0,3);
+  if(wrongs.length<3){
+    const extra=shuffle(all.filter(x=>x.fr!==v.fr&&!wrongs.find(w=>w.fr===x.fr)));
+    wrongs.push(...extra.slice(0,3-wrongs.length));
+  }
+  const opts=shuffle([v,...wrongs.slice(0,3)]);
+  return {type:"mc",dir,v,
+    prompt:dir==="en_fr"?v.en:v.fr, promptEmoji:v.emoji,
+    question:dir==="en_fr"?"Choose the French translation:":"Choose the English meaning:",
+    answer:dir==="en_fr"?v.fr:v.en,
+    options:opts.map(o=>dir==="en_fr"?o.fr:o.en)};
+}
+
+function makeFC(v){ return {type:"fc",v}; }
+
+function makeFIB(v,lessonVocab,all){
+  const sentence=v.ex_fr;
+  const words=sentence.split(" ");
+  const target=v.fr.split(" ")[0].toLowerCase().replace(/[^a-zàâäéèêëîïôùûüçœæ']/gi,"");
+  let matchIdx=words.findIndex(w=>w.toLowerCase().replace(/[^a-zàâäéèêëîïôùûüçœæ']/gi,"").includes(target));
+  if(matchIdx<0) matchIdx=0;
+  const blankWord=words[matchIdx];
+  const displaySentence=words.map((w,i)=>i===matchIdx?`<span class="fib-blank" id="fib-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`:w).join(" ");
+  const wrongWords=shuffle([...lessonVocab,...all].filter(x=>x.fr!==v.fr)).slice(0,2);
+  const chips=shuffle([blankWord,...wrongWords.map(w=>w.fr.split(" ")[0])].slice(0,3));
+  return {type:"fib",v,blankWord,displaySentence,translation:v.ex_en,chips};
+}
+
+function makeMatch(vocabSlice){
+  const pairs=vocabSlice.slice(0,4);
+  return {type:"match",pairs,frItems:shuffle([...pairs]),enItems:shuffle([...pairs])};
+}
+
+// =====================================================
+// QUESTION RENDERING
+// =====================================================
+function showQuestion(){
+  document.getElementById("feedback-bar").className="feedback-bar";
+  updateHUD();
+  if(G.qIdx>=G.questions.length){ endLesson(); return; }
+  const q=G.questions[G.qIdx];
+  const wrap=document.getElementById("question-wrap");
+  wrap.innerHTML="";
+  const badge=document.createElement("div");
+  badge.className="q-type-badge";
+  badge.textContent={mc:"Multiple Choice",fc:"Flashcard",fib:"Fill in the Blank",match:"Match the Pairs"}[q.type]||"Question";
+  wrap.appendChild(badge);
+  if(q.type==="mc") renderMC(q,wrap);
+  else if(q.type==="fc") renderFC(q,wrap);
+  else if(q.type==="fib") renderFIB(q,wrap);
+  else if(q.type==="match") renderMatch(q,wrap);
+}
+
+function renderMC(q,wrap){
+  const card=document.createElement("div"); card.className="mc-card";
+  card.innerHTML=`<span class="mc-emoji">${q.promptEmoji}</span><div class="mc-word">${q.prompt}</div><div class="mc-question">${q.question}</div>`;
+  wrap.appendChild(card);
+  const grid=document.createElement("div"); grid.className="options-grid";
+  q.options.forEach(opt=>{
+    const btn=document.createElement("button"); btn.className="opt-btn"; btn.textContent=opt;
+    btn.onclick=()=>{
+      grid.querySelectorAll(".opt-btn").forEach(b=>b.disabled=true);
+      const ok=opt===q.answer;
+      btn.classList.add(ok?"correct":"wrong");
+      if(!ok) grid.querySelectorAll(".opt-btn").forEach(b=>{if(b.textContent===q.answer)b.classList.add("correct");});
+      registerAnswer(ok,q.answer,q.v);
+      showFeedback(ok,ok?"Excellent! 🎉":"Not quite...",ok?`"${q.v.fr}" means "${q.v.en}"`:`Correct: ${q.answer}`);
+    };
+    grid.appendChild(btn);
+  });
+  wrap.appendChild(grid);
+}
+
+function renderFC(q,wrap){
+  G.fcFlipped=false;
+  const fcWrap=document.createElement("div"); fcWrap.className="fc-wrap";
+  fcWrap.innerHTML=`<div class="fc" id="fc-card" onclick="flipCard()">
+    <div class="fc-face fc-front">
+      <div class="fc-emoji">${q.v.emoji}</div>
+      <div class="fc-word">${q.v.fr}</div>
+      <div class="fc-hint">French — tap to reveal</div>
+      <div class="fc-tap">👆 tap</div>
+    </div>
+    <div class="fc-face fc-back">
+      <div class="fc-translation">${q.v.en}</div>
+      <div class="fc-ex">${q.v.ex_fr}</div>
+      <div class="fc-ex-en">"${q.v.ex_en}"</div>
+    </div>
+  </div>`;
+  wrap.appendChild(fcWrap);
+  const actions=document.createElement("div"); actions.className="fc-actions"; actions.id="fc-actions"; actions.style.display="none";
+  actions.innerHTML=`<button class="btn btn-ghost" style="flex:1" onclick="fcAnswer(false)">😕 Didn't know</button><button class="btn btn-success" style="flex:1" onclick="fcAnswer(true)">✓ I knew it!</button>`;
+  wrap.appendChild(actions);
+}
+
+function flipCard(){
+  if(G.fcFlipped) return; G.fcFlipped=true;
+  document.getElementById("fc-card").classList.add("flipped");
+  document.getElementById("fc-actions").style.display="flex";
+}
+
+function fcAnswer(knew){
+  const q=G.questions[G.qIdx];
+  registerAnswer(knew,q.v.en,q.v);
+  showFeedback(knew,knew?"Great recall! 🧠":"Keep practicing!",`"${q.v.fr}" = "${q.v.en}"`);
+}
+
+function renderFIB(q,wrap){
+  const ctx=document.createElement("div"); ctx.className="fib-context"; ctx.textContent="Complete the sentence:"; wrap.appendChild(ctx);
+  const sent=document.createElement("div"); sent.className="fib-sentence"; sent.innerHTML=q.displaySentence; wrap.appendChild(sent);
+  const tr=document.createElement("div"); tr.className="fib-translation"; tr.textContent='"'+q.translation+'"'; wrap.appendChild(tr);
+  const chips=document.createElement("div"); chips.className="word-chips";
+  q.chips.forEach(c=>{
+    const btn=document.createElement("button"); btn.className="chip"; btn.textContent=c;
+    btn.onclick=()=>{
+      chips.querySelectorAll(".chip").forEach(b=>b.disabled=true);
+      const ok=c.toLowerCase()===q.blankWord.toLowerCase();
+      const blank=document.getElementById("fib-blank");
+      if(blank){ blank.textContent=c; blank.classList.add(ok?"correct":"wrong"); }
+      registerAnswer(ok,q.blankWord,q.v);
+      showFeedback(ok,ok?"Correct! ✅":"Not quite...",ok?`"${q.v.fr}" — ${q.v.en}`:`The word was: "${q.blankWord}"`);
+    };
+    chips.appendChild(btn);
+  });
+  wrap.appendChild(chips);
+}
+
+function renderMatch(q,wrap){
+  G.matchState={pairs:q.pairs,frSel:null,enSel:null,matched:[],total:q.pairs.length};
+  const inst=document.createElement("div"); inst.className="match-instructions"; inst.textContent="Match each French word with its English meaning"; wrap.appendChild(inst);
+  const grid=document.createElement("div"); grid.className="match-grid";
+  const frCol=document.createElement("div"); frCol.className="match-col";
+  const enCol=document.createElement("div"); enCol.className="match-col";
+  q.frItems.forEach(v=>{
+    const item=document.createElement("div"); item.className="match-item";
+    item.dataset.idx=q.pairs.indexOf(v); item.dataset.side="fr";
+    item.textContent=v.emoji+" "+v.fr; item.onclick=()=>handleMatch("fr",item);
+    frCol.appendChild(item);
+  });
+  q.enItems.forEach(v=>{
+    const item=document.createElement("div"); item.className="match-item";
+    item.dataset.idx=q.pairs.indexOf(v); item.dataset.side="en";
+    item.textContent=v.en; item.onclick=()=>handleMatch("en",item);
+    enCol.appendChild(item);
+  });
+  grid.appendChild(frCol); grid.appendChild(enCol); wrap.appendChild(grid);
+  const prog=document.createElement("div"); prog.className="match-progress"; prog.id="match-prog"; prog.textContent="0 / 4 matched"; wrap.appendChild(prog);
+}
+
+function handleMatch(side,el){
+  const ms=G.matchState;
+  if(el.classList.contains("matched")) return;
+  if(side==="fr"){ document.querySelectorAll('.match-item[data-side="fr"]').forEach(x=>x.classList.remove("sel")); ms.frSel=el; el.classList.add("sel"); }
+  else { document.querySelectorAll('.match-item[data-side="en"]').forEach(x=>x.classList.remove("sel")); ms.enSel=el; el.classList.add("sel"); }
+  if(ms.frSel&&ms.enSel){
+    const ok=ms.frSel.dataset.idx===ms.enSel.dataset.idx;
+    if(ok){
+      ms.frSel.classList.remove("sel"); ms.frSel.classList.add("matched");
+      ms.enSel.classList.remove("sel"); ms.enSel.classList.add("matched");
+      ms.matched.push(ms.frSel.dataset.idx); ms.frSel=null; ms.enSel=null;
+      playSound("correct");
+      const prog=document.getElementById("match-prog"); if(prog) prog.textContent=ms.matched.length+" / 4 matched";
+      if(ms.matched.length>=ms.total) setTimeout(()=>{ registerAnswer(true,"",null); showFeedback(true,"All matched! 🎉","Excellent work pairing all words!"); },400);
+    } else {
+      const fr=ms.frSel,en=ms.enSel; fr.classList.add("wrong-flash"); en.classList.add("wrong-flash"); playSound("wrong");
+      setTimeout(()=>{ fr.classList.remove("sel","wrong-flash"); en.classList.remove("sel","wrong-flash"); },500);
+      ms.frSel=null; ms.enSel=null;
+    }
+  }
+}
+
+// =====================================================
+// ANSWER LOGIC
+// =====================================================
+function registerAnswer(correct,answer,vocab){
+  if(correct){
+    G.score++; G.streak++;
+    if(G.streak>S.bestStreak) S.bestStreak=G.streak;
+    const xp=10+(G.streak>=3?5:0)+(G.streak>=5?5:0);
+    G.sessionXP+=xp; S.xp+=xp;
+    floatXP("+"+xp+" XP");
+    if(G.streak===3||G.streak===5||G.streak===10) spawnStreakFlash();
+    playSound("correct");
+  } else {
+    G.wrong++; G.hearts=Math.max(0,G.hearts-1); G.streak=0; playSound("wrong"); animateHeart();
+  }
+  if(vocab&&!S.learnedVocab.find(v=>v.fr===vocab.fr)) S.learnedVocab.push(vocab);
+  saveState(); checkAchievements();
+}
+
+function showFeedback(ok,title,detail){
+  const bar=document.getElementById("feedback-bar");
+  bar.className="feedback-bar vis "+(ok?"ok":"bad");
+  document.getElementById("fb-icon").textContent=ok?"🎉":"💡";
+  document.getElementById("fb-title").textContent=title||(ok?"Correct!":"Not quite...");
+  document.getElementById("fb-detail").textContent=detail||"";
+  updateHUD();
+}
+
+function nextQuestion(){
+  document.getElementById("feedback-bar").className="feedback-bar";
+  G.qIdx++;
+  if(G.qIdx>=G.questions.length) endLesson(); else showQuestion();
+}
+
+function endLesson(){
+  const total=G.questions.length;
+  const acc=total>0?Math.round(G.score/total*100):0;
+  const stars=G.hearts>=3&&G.wrong===0?3:G.hearts>=2?2:1;
+  const k=G.levelId+"_"+G.lessonId;
+  if(stars>(S.completedLessons[k]||0)) S.completedLessons[k]=stars;
+  const bonus=stars===3?50:stars===2?20:5;
+  G.sessionXP+=bonus; S.xp+=bonus; saveState();
+
+  const lvl=CURRICULUM.find(l=>l.id===G.levelId);
+  if(lvl&&lvl.lessons.every(ls=>getLessonStars(G.levelId,ls.id)>0))
+    setTimeout(()=>showLevelModal(lvl),1200);
+
+  document.getElementById("res-title").textContent=stars===3?"Parfait! 🥇":stars===2?"Très bien! 🥈":"Bien joué! 🥉";
+  document.getElementById("res-sub").textContent=`Lesson complete — ${G.sessionXP} XP earned`;
+  document.getElementById("res-correct").textContent=G.score;
+  document.getElementById("res-wrong").textContent=G.wrong;
+  document.getElementById("res-acc").textContent=acc+"%";
+  document.getElementById("res-xp").innerHTML=`⭐ +${G.sessionXP} XP gained`;
+  document.getElementById("res-stars").innerHTML=[1,2,3].map(n=>`<span class="r-star">${n<=stars?"⭐":"☆"}</span>`).join("");
+
+  const nextBtn=document.getElementById("res-next-btn");
+  const lvlIdx=CURRICULUM.findIndex(l=>l.id===G.levelId);
+  const lsIdx=CURRICULUM[lvlIdx].lessons.findIndex(l=>l.id===G.lessonId);
+  let nLvl=G.levelId,nLs=null;
+  if(lsIdx+1<CURRICULUM[lvlIdx].lessons.length) nLs=CURRICULUM[lvlIdx].lessons[lsIdx+1].id;
+  else if(lvlIdx+1<CURRICULUM.length){ nLvl=CURRICULUM[lvlIdx+1].id; nLs=CURRICULUM[lvlIdx+1].lessons[0].id; }
+  if(nLs&&isLevelUnlocked(nLvl)){ nextBtn.style.display=""; nextBtn.onclick=()=>startLesson(nLvl,nLs); }
+  else nextBtn.style.display="none";
+
+  showScreen("results");
+  if(stars>=3) launchConfetti();
+  checkAchievements();
+}
+
+// =====================================================
+// HUD
+// =====================================================
+function updateHUD(){
+  document.getElementById("hud-hearts").innerHTML=[1,2,3].map(i=>`<span class="heart${i>G.hearts?" empty":""}"  >❤️</span>`).join("");
+  document.getElementById("hud-prog").style.width=Math.round(G.qIdx/Math.max(G.questions.length,1)*100)+"%";
+  document.getElementById("hud-streak").textContent="🔥"+G.streak;
+  document.getElementById("hud-xp").textContent="⭐"+S.xp;
+}
+
+function animateHeart(){
+  const hearts=document.querySelectorAll(".heart");
+  const h=hearts[G.hearts]; if(h){ h.style.animation="none"; requestAnimationFrame(()=>h.style.animation="heartLost .4s ease"); }
+}
+
+// =====================================================
+// PROFILE
+// =====================================================
+function renderProfile(){
+  document.getElementById("prof-avatar").textContent=S.avatar;
+  document.getElementById("prof-name").textContent=S.name;
+  const lvl=getPlayerLevel();
+  document.getElementById("prof-rank").textContent=RANKS[Math.min(lvl,RANKS.length-1)];
+  document.getElementById("ps-xp").textContent=S.xp;
+  document.getElementById("ps-streak").textContent=S.bestStreak;
+  document.getElementById("ps-lessons").textContent=Object.keys(S.completedLessons).length;
+  document.getElementById("achiev-grid").innerHTML=ACHIEVEMENTS_DEF.map(a=>{
+    const got=S.achievements.includes(a.id);
+    return `<div class="ach-card ${got?"got":"lck"}"><div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>`;
+  }).join("");
+  document.getElementById("vocab-grid").innerHTML=S.learnedVocab.length
+    ? S.learnedVocab.map(v=>`<div class="vocab-card"><div class="vocab-emoji">${v.emoji}</div><div class="vocab-fr">${v.fr}</div><div class="vocab-en">${v.en}</div></div>`).join("")
+    : `<p style="color:var(--muted);font-size:13px;grid-column:1/-1">Complete lessons to build your vocabulary!</p>`;
+}
+
+// =====================================================
+// ACHIEVEMENTS
+// =====================================================
+function checkAchievements(){
+  ACHIEVEMENTS_DEF.forEach(a=>{
+    if(S.achievements.includes(a.id)) return;
+    let ok=false;
+    if(a.lesson_req&&Object.keys(S.completedLessons).length>=a.lesson_req) ok=true;
+    if(a.streak_req&&S.bestStreak>=a.streak_req) ok=true;
+    if(a.star_req&&Object.values(S.completedLessons).some(s=>s>=3)) ok=true;
+    if(a.vocab_req&&S.learnedVocab.length>=a.vocab_req) ok=true;
+    if(a.xp_req&&S.xp>=a.xp_req) ok=true;
+    if(a.level_req){ const lv=CURRICULUM.find(l=>l.id===a.level_req); if(lv&&lv.lessons.every(ls=>getLessonStars(lv.id,ls.id)>0)) ok=true; }
+    if(ok){ S.achievements.push(a.id); saveState(); showAchToast(a); }
+  });
+}
+
+function showAchToast(a){
+  const t=document.getElementById("ach-toast");
+  document.getElementById("at-icon").textContent=a.icon;
+  document.getElementById("at-name").textContent=a.name;
+  document.getElementById("at-desc").textContent=a.desc;
+  t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),3500);
+}
+
+// =====================================================
+// MODAL
+// =====================================================
+function showLevelModal(lvl){
+  document.getElementById("modal-title").textContent=lvl.name+" Complete!";
+  document.getElementById("modal-sub").textContent=`You've mastered ${lvl.title}! Level ${lvl.id} done! 🚀`;
+  document.getElementById("modal-levelup").classList.add("open");
+  launchConfetti();
+}
+function closeModal(){ document.getElementById("modal-levelup").classList.remove("open"); }
+
+// =====================================================
+// FX
+// =====================================================
+function floatXP(text){
+  const el=document.createElement("div"); el.className="xp-float"; el.textContent=text;
+  el.style.cssText=`left:${40+Math.random()*200}px;top:80px`; document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1500);
+}
+
+function spawnStreakFlash(){
+  const el=document.createElement("div"); el.className="streak-flash"; document.body.appendChild(el);
+  setTimeout(()=>el.remove(),700);
+}
+
+function launchConfetti(){
+  const colors=["#fbbf24","#4f8ef7","#4ade80","#f87171","#a78bfa","#EF4135","#fff"];
+  for(let i=0;i<60;i++){
+    const p=document.createElement("div"); p.className="confetti-p";
+    p.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[~~(Math.random()*colors.length)]};transform:rotate(${Math.random()*360}deg);animation:fall ${1.5+Math.random()*1.5}s ease-in ${Math.random()*.8}s forwards`;
+    document.body.appendChild(p); setTimeout(()=>p.remove(),4000);
+  }
+}
+
+// =====================================================
+// SOUND
+// =====================================================
+let actx;
+function playSound(type){
+  try{
+    if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    if(type==="correct"){
+      o.frequency.setValueAtTime(523,actx.currentTime);
+      o.frequency.setValueAtTime(659,actx.currentTime+.1);
+      o.frequency.setValueAtTime(784,actx.currentTime+.2);
+      g.gain.setValueAtTime(.12,actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.5);
+      o.start(); o.stop(actx.currentTime+.5);
+    } else {
+      o.type="sawtooth";
+      o.frequency.setValueAtTime(200,actx.currentTime);
+      o.frequency.setValueAtTime(150,actx.currentTime+.1);
+      g.gain.setValueAtTime(.08,actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.3);
+      o.start(); o.stop(actx.currentTime+.3);
+    }
+  }catch(e){}
+}
+
+// =====================================================
+// UTILS
+// =====================================================
+function saveState(){ localStorage.setItem("bq_v2",JSON.stringify(S)); }
+
+function shuffle(a){
+  const arr=[...a];
+  for(let i=arr.length-1;i>0;i--){ const j=~~(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+// Boot
+init();
+</script>
+</body>
+</html>
